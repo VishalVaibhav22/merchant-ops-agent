@@ -1,0 +1,4 @@
+[tool.pytest.ini_options]
+# Lets tests import `app` and `data` from the repo root without installing anything.
+pythonpath = ["."]
+testpaths = ["tests"]

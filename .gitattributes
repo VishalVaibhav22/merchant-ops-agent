@@ -1,0 +1,2 @@
+# Keep LF everywhere: docker-compose.yml embeds a shell script that breaks with CRLF.
+* text=auto eol=lf

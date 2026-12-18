@@ -1,0 +1,15 @@
+# Secrets
+.env
+
+# Generated output
+logs/
+reports/
+
+# Generated data: deterministic, recreate with `python data/generate_data.py`
+data/*.csv
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/

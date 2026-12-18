@@ -1,0 +1,95 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ops
+      POSTGRES_PASSWORD: ops        # local demo only; the port is bound to localhost
+      POSTGRES_DB: merchant_ops
+      TZ: Asia/Kolkata
+    ports:
+      - "127.0.0.1:5433:5432"      # 5433 avoids clashing with a local Postgres
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ops -d merchant_ops"]
+      interval: 3s
+      retries: 20
+    restart: unless-stopped
+
+  api:
+    build: .
+    # Seed only fills an empty DB, so restarts keep refunds/tickets created in demos.
+    command: sh -c "python -m app.ops.seed && uvicorn app.main:app --host 0.0.0.0 --port 8000"
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: postgresql://ops:ops@db:5432/merchant_ops
+      ALLOW_RESET: "true"           # demo convenience for the eval; never enable in production
+      TZ: Asia/Kolkata
+      # Read from your shell or the .env file. Empty key = daily report runs in no-LLM mode.
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-}
+    volumes:
+      - ./logs:/app/logs
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 5s
+      retries: 20
+    restart: unless-stopped
+
+  # One-shot: loads the Gemini credential (from .env, never written to the repo)
+  # and both workflows from ./workflows into n8n, then exits.
+  n8n-import:
+    image: n8nio/n8n:3.6.6   # pinned: the version this repo was tested with
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        set -e
+        node -e "require('fs').writeFileSync('/tmp/credentials.json', JSON.stringify([{
+          id: 'gemini-from-env', name: 'Google Gemini (from .env)', type: 'googlePalmApi',
+          data: { host: 'https://generativelanguage.googleapis.com', apiKey: process.env.GEMINI_API_KEY || '' } }]))"
+        n8n import:credentials --input=/tmp/credentials.json
+        rm /tmp/credentials.json
+        n8n import:workflow --separate --input=/workflows
+        # Publishing makes the workflows live (chat webhook + 9am schedule) when n8n starts.
+        n8n publish:workflow --id=merchantOpsChat01
+        n8n publish:workflow --id=merchantOpsDaily01
+    environment:
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      N8N_ENCRYPTION_KEY: ${N8N_ENCRYPTION_KEY:?Set N8N_ENCRYPTION_KEY in .env (see .env.example)}
+      # n8n 3.x key rotation keeps keys in its DB and creates them only on first server start,
+      # so a CLI import before that fails. Use the single key from .env instead.
+      N8N_ENV_FEAT_ENCRYPTION_KEY_ROTATION: "false"
+    volumes:
+      - n8n_data:/home/node/.n8n
+      - ./workflows:/workflows:ro
+
+  n8n:
+    image: n8nio/n8n:3.6.6   # pinned: the version this repo was tested with
+    ports:
+      - "5678:5678"
+    environment:
+      GENERIC_TIMEZONE: Asia/Kolkata
+      TZ: Asia/Kolkata
+      # Same key as n8n-import, so n8n can decrypt the credential it stored.
+      N8N_ENCRYPTION_KEY: ${N8N_ENCRYPTION_KEY:?Set N8N_ENCRYPTION_KEY in .env (see .env.example)}
+      # n8n 3.x key rotation keeps keys in its DB and creates them only on first server start,
+      # so a CLI import before that fails. Use the single key from .env instead.
+      N8N_ENV_FEAT_ENCRYPTION_KEY_ROTATION: "false"
+      # Allows logging in over plain http (e.g. on EC2 before TLS is set up).
+      N8N_SECURE_COOKIE: "false"
+    volumes:
+      - n8n_data:/home/node/.n8n
+    depends_on:
+      n8n-import:
+        condition: service_completed_successfully
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  pg_data:
+  n8n_data:

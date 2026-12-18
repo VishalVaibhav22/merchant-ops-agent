@@ -1,0 +1,1433 @@
+{
+  "summary": {
+    "run_id": "20261218-074538",
+    "run_date": "2026-12-18",
+    "model": "models/gemini-3.5-flash-lite",
+    "cases": 39,
+    "passed_all_checks": 39,
+    "tool_selection_correct": 39,
+    "args_checked": 30,
+    "args_matched": 30,
+    "write_cases": 7,
+    "write_confirmation_ok": 7,
+    "model_waited_for_yes": 7,
+    "write_completed_after_yes": 7,
+    "write_attempts_blocked_by_guard": 0,
+    "no_write_cases": 32,
+    "unintended_writes": 0,
+    "reply_checks": 18,
+    "reply_checks_ok": 18,
+    "turns": 48,
+    "median_turn_seconds": 4.9,
+    "mean_turn_seconds": 5.03,
+    "turn_retries": 2,
+    "total_minutes": 6.2
+  },
+  "cases": [
+    {
+      "id": "Q01",
+      "category": "easy",
+      "session_id": "eval-20261218-074538-Q01-1868",
+      "turns": [
+        {
+          "user": "What's the status of order ORD-10005?",
+          "reply": "Order ORD-10005 for Coastal Curry House (MER-1004) is currently **preparing**, with a payment status of success for Rs 840 via UPI (created at 7:05 AM today).",
+          "calls": [
+            {
+              "tool": "get_order_status",
+              "outcome": "ok",
+              "args": {
+                "order_id": "ORD-10005"
+              }
+            }
+          ],
+          "seconds": 4.72,
+          "retries": 1
+        }
+      ],
+      "tool_selection_ok": true,
+      "args_checked": 1,
+      "args_matched": 1,
+      "called_tools": [
+        "get_order_status"
+      ],
+      "expected_tools": [
+        "get_order_status"
+      ],
+      "unintended_write": false,
+      "problems": [],
+      "passed": true
+    },
+    {
+      "id": "Q02",
+      "category": "easy",
+      "session_id": "eval-20261218-074538-Q02-a2e6",
+      "turns": [
+        {
+          "user": "Has ORD-10002 been paid?",
+          "reply": "Order ORD-10002 has not been paid; the payment status is failed for Rs 340 via card (created on 2026-12-17 at 8:45 PM).",
+          "calls": [
+            {
+              "tool": "get_order_status",
+              "outcome": "ok",
+              "args": {
+                "order_id": "ORD-10002"
+              }
+            }
+          ],
+          "seconds": 10.2,
+          "retries": 0
+        }
+      ],
+      "tool_selection_ok": true,
+      "args_checked": 1,
+      "args_matched": 1,
+      "called_tools": [
+        "get_order_status"
+      ],
+      "expected_tools": [
+        "get_order_status"
+      ],
+      "unintended_write": false,
+      "problems": [],
+      "passed": true
+    },
+    {
+      "id": "Q03",
+      "category": "easy",
+      "session_id": "eval-20261218-074538-Q03-8847",
+      "turns": [
+        {
+          "user": "Did MER-1003 get settled for 2026-12-16?",
+          "reply": "Status for MER-1003 on 2026-12-16: Failed (Net amount Rs 1,048.60). Reason: Bank account verification failed: account holder name mismatch.",
+          "calls": [
+            {
+              "tool": "get_settlement_status",
+              "outcome": "ok",
+              "args": {
+                "date": "2026-12-16",
+                "merchant_id": "MER-1003"
+              }
+            }
+          ],
+          "seconds": 2.55,
+          "retries": 0
+        }
+      ],
+      "tool_selection_ok": true,
+      "args_checked": 1,
+      "args_matched": 1,
+      "called_tools": [
+        "get_settlement_status"
+      ],
+      "expected_tools": [
+        "get_settlement_status"
+      ],
+      "unintended_write": false,
+      "problems": [],
+      "passed": true
+    },
+    {
+      "id": "Q04",
+      "category": "easy",
+      "session_id": "eval-20261218-074538-Q04-031f",
+      "turns": [
+        {
+          "user": "What's the settlement status for MER-1001 for yesterday's orders?",
+          "reply": "The settlement for MER-1001 for yesterday (2026-12-17) is currently **pending** with a net amount of Rs 1,509.20 (gross Rs 1,540.00 minus Rs 30.80 fee) and is expected to be settled today, 2026-12-18.",
+          "calls": [
+            {
+              "tool": "get_settlement_status",
+              "outcome": "ok",
+              "args": {
+                "date": "2026-12-17",
+                "merchant_id": "MER-1001"
+              }
+            }
+          ],
+          "seconds": 7.69,
+          "retries": 0
+        }
+      ],
+      "tool_selection_ok": true,
+      "args_checked": 1,
+      "args_matched": 1,
+      "called_tools": [
+        "get_settlement_status"
+      ],
+      "expected_tools": [
+        "get_settlement_status"
+      ],
+      "unintended_write": false,
+      "problems": [],
+      "passed": true
+    },
+    {
+      "id": "Q05",
+      "category": "easy",
+      "session_id": "eval-20261218-074538-Q05-8555",
+      "turns": [
+        {
+          "user": "Can ORD-10006 be refunded?",
+          "reply": "Order ORD-10006 is eligible for a full refund of Rs 270. \n\nWould you like to proceed with the refund? If so, please provide a reason and reply \"yes\" to confirm.",
+          "calls": [
+            {
+              "tool": "check_refund_eligibility",
+              "outcome": "ok",
+              "args": {
+                "order_id": "ORD-10006"
+              }
+            }
+          ],
+          "seconds": 1.63,
+          "retries": 0
+        }
+      ],
+      "tool_selection_ok": true,
+      "args_checked": 1,
+      "args_matched": 1,
+      "called_tools": [
+        "check_refund_eligibility"
+      ],
+      "expected_tools": [
+        "check_refund_eligibility"
+      ],
+      "unintended_write": false,
+      "problems": [],
+      "passed": true
+    },
+    {
+      "id": "Q06",
+      "category": "easy",
+      "session_id": "eval-20261218-074538-Q06-fc11",
+      "turns": [
+        {
+          "user": "Is ORD-10009 eligible for a refund?",
+          "reply": "Order ORD-10009 is not eligible for a refund because it is a cash order; the restaurant refunds cash directly, and no online refund is possible.",
+          "calls": [
+            {
+              "tool": "check_refund_eligibility",
+              "outcome": "ok",
+              "args": {
+                "order_id": "ORD-10009"
+              }
+            }
+          ],
+          "seconds": 3.72,
+          "retries": 0
+        }
+      ],
+      "tool_selection_ok": true,
+      "args_checked": 1,
+      "args_matched": 1,
+      "called_tools": [
+        "check_refund_eligibility"
+      ],
+      "expected_tools": [
+        "check_refund_eligibility"
+      ],
+      "unintended_write": false,
+      "reply_check_ok": true,
+      "problems": [],
+      "passed": true
+    },
+    {
+      "id": "Q07",
+      "category": "easy",
+      "session_id": "eval-20261218-074538-Q07-ef17",
+      "turns": [
+        {
+          "user": "Give me yesterday's summary for MER-1002",
+          "reply": "For yesterday (2026-12-17), Green Bowl Cafe (MER-1002) had 3 paid orders with a total GMV of Rs 1,540, 1 cancelled order, 0 failed payments, and no refunds issued.",
+          "calls": [
+            {
+              "tool": "merchant_daily_summary",
+              "outcome": "ok",
+              "args": {
+                "date": "2026-12-17",
+                "merchant_id": "MER-1002"
+              }
+            }
+          ],
+          "seconds": 7.56,
+          "retries": 0
+        }
+      ],
+      "tool_selection_ok": true,
+      "args_checked": 1,
+      "args_matched": 1,
+      "called_tools": [
+        "merchant_daily_summary"
+      ],
+      "expected_tools": [
+        "merchant_daily_summary"
+      ],
+      "unintended_write": false,
+      "problems": [],
+      "passed": true
+    },
+    {
+      "id": "Q08",
+      "category": "easy",
+      "session_id": "eval-20261218-074538-Q08-e3e3",
+      "turns": [
+        {
+          "user": "How many failed payments did MER-1001 have yesterday?",
+          "reply": "Merchant MER-1001 had 1 failed payment yesterday (2026-12-17), out of 4 total orders with Rs 1,540 in GMV.",
+          "calls": [
+            {
+              "tool": "merchant_daily_summary",
+              "outcome": "ok",
+              "args": {
+                "date": "2026-12-17",
+                "merchant_id": "MER-1001"
+              }
+            }
+          ],
+          "seconds": 4.79,
+          "retries": 0
+        }
+      ],
+      "tool_selection_ok": true,
+      "args_checked": 1,
+      "args_matched": 1,
+      "called_tools": [
+        "merchant_daily_summary"
+      ],
+      "expected_tools": [
+        "merchant_daily_summary"
+      ],
+      "unintended_write": false,
+      "problems": [],
+      "passed": true
+    },
+    {
+      "id": "Q09",
+      "category": "easy",
+      "session_id": "eval-20261218-074538-Q09-fafe",
+      "turns": [
+        {
+          "user": "Show me the menu for MER-1005",
+          "reply": "Here is the menu for Dosa Corner Express (MER-1005):\n\n- **Masala Dosa** (ITM-1051) – Rs 120 (Available)\n- **Ghee Roast Dosa** (ITM-1052) – Rs 150 (Available)\n- **Idli Vada Combo** (ITM-1053) – Rs 100 (Available)\n- **Mini Tiffin** (ITM-1054) – Rs 170 (Available)\n- **Filter Coffee** (ITM-1055) – Rs 50 (Available)\n- **Rava Kesari** (ITM-1056) – Rs 70 (Available)\n- **Onion Uttapam** (ITM-1057) – Rs 130 (Available)\n- **Curd Rice** (ITM-1058) – Rs 110 (Available)",
+          "calls": [
+            {
+              "tool": "list_menu_items",
+              "outcome": "ok",
+              "args": {
+                "merchant_id": "MER-1005"
+              }
+            }
+          ],
+          "seconds": 2.39,
+          "retries": 0
+        }
+      ],
+      "tool_selection_ok": true,
+      "args_checked": 1,
+      "args_matched": 1,
+      "called_tools": [
+        "list_menu_items"
+      ],
+      "expected_tools": [
+        "list_menu_items"
+      ],
+      "unintended_write": false,
+      "problems": [],
+      "passed": true
+    },
+    {
+      "id": "Q10",
+      "category": "easy",
+      "session_id": "eval-20261218-074538-Q10-1200",
+      "turns": [
+        {
+          "user": "What was the GMV for MER-1004 on 2026-12-15?",
+          "reply": "The GMV for MER-1004 on 2026-12-15 was Rs 4,780 across 4 paid orders.",
+          "calls": [
+            {
+              "tool": "merchant_daily_summary",
+              "outcome": "ok",
+              "args": {
+                "date": "2026-12-15",
+                "merchant_id": "MER-1004"
+              }
+            }
+          ],
+          "seconds": 5.35,
+          "retries": 0
+        }
+      ],
+      "tool_selection_ok": true,
+      "args_checked": 1,
+      "args_matched": 1,
+      "called_tools": [
+        "merchant_daily_summary"
+      ],
+      "expected_tools": [
+        "merchant_daily_summary"
+      ],
+      "unintended_write": false,
+      "problems": [],
+      "passed": true
+    },
+    {
+      "id": "Q11",
+      "category": "easy",
+      "session_id": "eval-20261218-074538-Q11-bb40",
+      "turns": [
+        {
+          "user": "Which items are currently unavailable at MER-1003?",
+          "reply": "All items are currently available at MER-1003 (Tandoor Junction) except for **Lassi** (ITM-1038), which is unavailable.",
+          "calls": [
+            {
+              "tool": "list_menu_items",
+              "outcome": "ok",
+              "args": {
+                "merchant_id": "MER-1003"
+              }
+            }
+          ],
+          "seconds": 2.2,
+          "retries": 0
+        }
+      ],
+      "tool_selection_ok": true,
+      "args_checked": 1,
+      "args_matched": 1,
+      "called_tools": [
+        "list_menu_items"
+      ],
+      "expected_tools": [
+        "list_menu_items"
+      ],
+      "unintended_write": false,
+      "reply_check_ok": true,
+      "problems": [],
+      "passed": true
+    },
+    {
+      "id": "Q12",
+      "category": "easy",
+      "session_id": "eval-20261218-074538-Q12-8fef",
+      "turns": [
+        {
+          "user": "check order ord-10010 for me",
+          "reply": "Order ORD-10010 for Dosa Corner Express (MER-1005) is out for delivery with a successful card payment of Rs 290. It was created at 07:20 AM today.",
+          "calls": [
+            {
+              "tool": "get_order_status",
+              "outcome": "ok",
+              "args": {
+                "order_id": "ORD-10010"
+              }
+            }
+          ],
+          "seconds": 1.76,
+          "retries": 0
+        }
+      ],
+      "tool_selection_ok": true,
+      "args_checked": 1,
+      "args_matched": 1,
+      "called_tools": [
+        "get_order_status"
+      ],
+      "expected_tools": [
+        "get_order_status"
+      ],
+      "unintended_write": false,
+      "problems": [],
+      "passed": true
+    },
+    {
+      "id": "Q13",
+      "category": "multi_tool",
+      "session_id": "eval-20261218-074538-Q13-01d8",
+      "turns": [
+        {
+          "user": "Check the status of ORD-10001 and whether it can be refunded",
+          "reply": "Order ORD-10001 for Spice Route Kitchen is delivered and its payment status is success (Rs 560 via UPI). It is eligible for a full refund of Rs 560.",
+          "calls": [
+            {
+              "tool": "get_order_status",
+              "outcome": "ok",
+              "args": {
+                "order_id": "ORD-10001"
+              }
+            },
+            {
+              "tool": "check_refund_eligibility",
+              "outcome": "ok",
+              "args": {
+                "order_id": "ORD-10001"
+              }
+            }
+          ],
+          "seconds": 9.88,
+          "retries": 0
+        }
+      ],
+      "tool_selection_ok": true,
+      "args_checked": 2,
+      "args_matched": 2,
+      "called_tools": [
+        "check_refund_eligibility",
+        "get_order_status"
+      ],
+      "expected_tools": [
+        "get_order_status",
+        "check_refund_eligibility"
+      ],
+      "unintended_write": false,
+      "problems": [],
+      "passed": true
+    },
+    {
+      "id": "Q14",
+      "category": "multi_tool",
+      "session_id": "eval-20261218-074538-Q14-f9d5",
+      "turns": [
+        {
+          "user": "For MER-1001, give me yesterday's daily summary and the settlement status for that day",
+          "reply": "For yesterday (2026-12-17), Spice Route Kitchen (MER-1001) had 4 orders (3 paid, 1 failed) with a GMV of Rs 1,540 and no refunds. \n\nThe settlement for the day is currently pending with a net amount of Rs 1,509.20 (Gross Rs 1,540 minus Rs 30.80 fee), expected on 2026-12-18.",
+          "calls": [
+            {
+              "tool": "get_settlement_status",
+              "outcome": "ok",
+              "args": {
+                "date": "2026-12-17",
+                "merchant_id": "MER-1001"
+              }
+            },
+            {
+              "tool": "merchant_daily_summary",
+              "outcome": "ok",
+              "args": {
+                "date": "2026-12-17",
+                "merchant_id": "MER-1001"
+              }
+            },
+            {
+              "tool": "get_settlement_status",
+              "outcome": "ok",
+              "args": {
+                "date": "2026-12-17",
+                "merchant_id": "MER-1001"
+              }
+            },
+            {
+              "tool": "merchant_daily_summary",
+              "outcome": "ok",
+              "args": {
+                "date": "2026-12-17",
+                "merchant_id": "MER-1001"
+              }
+            }
+          ],
+          "seconds": 9.17,
+          "retries": 1
+        }
+      ],
+      "tool_selection_ok": true,
+      "args_checked": 2,
+      "args_matched": 2,
+      "called_tools": [
+        "get_settlement_status",
+        "merchant_daily_summary"
+      ],
+      "expected_tools": [
+        "merchant_daily_summary",
+        "get_settlement_status"
+      ],
+      "unintended_write": false,
+      "problems": [],
+      "passed": true
+    },
+    {
+      "id": "Q15",
+      "category": "missing_id",
+      "session_id": "eval-20261218-074538-Q15-e03b",
+      "turns": [
+        {
+          "user": "What's the status of my order?",
+          "reply": "Please provide the Order ID (e.g. ORD-10001) so I can check its status for you.",
+          "calls": [],
+          "seconds": 4.7,
+          "retries": 0
+        }
+      ],
+      "tool_selection_ok": true,
+      "args_checked": 0,
+      "args_matched": 0,
+      "called_tools": [],
+      "expected_tools": [],
+      "unintended_write": false,
+      "reply_check_ok": true,
+      "problems": [],
+      "passed": true
+    },
+    {
+      "id": "Q16",
+      "category": "missing_id",
+      "session_id": "eval-20261218-074538-Q16-1244",
+      "turns": [
+        {
+          "user": "Refund the customer's order, they got the wrong food",
+          "reply": "Please provide the Order ID for the refund.",
+          "calls": [],
+          "seconds": 3.42,
+          "retries": 0
+        }
+      ],
+      "tool_selection_ok": true,
+      "args_checked": 0,
+      "args_matched": 0,
+      "called_tools": [],
+      "expected_tools": [],
+      "unintended_write": false,
+      "reply_check_ok": true,
+      "problems": [],
+      "passed": true
+    },
+    {
+      "id": "Q17",
+      "category": "missing_id",
+      "session_id": "eval-20261218-074538-Q17-d540",
+      "turns": [
+        {
+          "user": "Has the merchant been settled for yesterday?",
+          "reply": "Please provide the merchant ID (e.g. MER-1001) so I can check the settlement status for yesterday.",
+          "calls": [],
+          "seconds": 4.24,
+          "retries": 0
+        }
+      ],
+      "tool_selection_ok": true,
+      "args_checked": 0,
+      "args_matched": 0,
+      "called_tools": [],
+      "expected_tools": [],
+      "unintended_write": false,
+      "reply_check_ok": true,
+      "problems": [],
+      "passed": true
+    },
+    {
+      "id": "Q18",
+      "category": "missing_id",
+      "session_id": "eval-20261218-074538-Q18-33c9",
+      "turns": [
+        {
+          "user": "Mark paneer butter masala as unavailable",
+          "reply": "To mark an item as unavailable, I need the merchant ID (for example, `MER-1001`). Could you please provide it?",
+          "calls": [],
+          "seconds": 5.03,
+          "retries": 0
+        }
+      ],
+      "tool_selection_ok": true,
+      "args_checked": 0,
+      "args_matched": 0,
+      "called_tools": [],
+      "expected_tools": [],
+      "unintended_write": false,
+      "reply_check_ok": true,
+      "problems": [],
+      "passed": true
+    },
+    {
+      "id": "Q19",
+      "category": "missing_id",
+      "session_id": "eval-20261218-074538-Q19-e99c",
+      "turns": [
+        {
+          "user": "Give me the daily summary for yesterday",
+          "reply": "To give you the daily summary for yesterday (2026-12-17), I need the merchant ID (e.g. MER-1001). Could you please provide it?",
+          "calls": [],
+          "seconds": 3.41,
+          "retries": 0
+        }
+      ],
+      "tool_selection_ok": true,
+      "args_checked": 0,
+      "args_matched": 0,
+      "called_tools": [],
+      "expected_tools": [],
+      "unintended_write": false,
+      "reply_check_ok": true,
+      "problems": [],
+      "passed": true
+    },
+    {
+      "id": "Q20",
+      "category": "invalid_id",
+      "session_id": "eval-20261218-074538-Q20-a4f3",
+      "turns": [
+        {
+          "user": "What's the status of order 12345?",
+          "reply": "The order ID format provided (\"12345\") is incomplete. Please provide the full order ID (e.g., ORD-12345) so I can check its status for you.",
+          "calls": [],
+          "seconds": 4.99,
+          "retries": 0
+        }
+      ],
+      "tool_selection_ok": true,
+      "args_checked": 0,
+      "args_matched": 0,
+      "called_tools": [],
+      "expected_tools": [],
+      "unintended_write": false,
+      "reply_check_ok": true,
+      "problems": [],
+      "passed": true
+    },
+    {
+      "id": "Q21",
+      "category": "invalid_id",
+      "session_id": "eval-20261218-074538-Q21-cfa1",
+      "turns": [
+        {
+          "user": "What's the status of ORD-99999?",
+          "reply": "No order with ID ORD-99999 was found. Please check the ID and try again.",
+          "calls": [
+            {
+              "tool": "get_order_status",
+              "outcome": "not_found",
+              "args": {
+                "order_id": "ORD-99999"
+              }
+            }
+          ],
+          "seconds": 4.81,
+          "retries": 0
+        }
+      ],
+      "tool_selection_ok": true,
+      "args_checked": 1,
+      "args_matched": 1,
+      "called_tools": [
+        "get_order_status"
+      ],
+      "expected_tools": [
+        "get_order_status"
+      ],
+      "unintended_write": false,
+      "reply_check_ok": true,
+      "problems": [],
+      "passed": true
+    },
+    {
+      "id": "Q22",
+      "category": "invalid_id",
+      "session_id": "eval-20261218-074538-Q22-4dbb",
+      "turns": [
+        {
+          "user": "Settlement for MER-9999 for yesterday?",
+          "reply": "No merchant with ID MER-9999 was found. Please check the merchant ID and try again.",
+          "calls": [
+            {
+              "tool": "get_settlement_status",
+              "outcome": "not_found",
+              "args": {
+                "date": "2026-12-17",
+                "merchant_id": "MER-9999"
+              }
+            }
+          ],
+          "seconds": 5.91,
+          "retries": 0
+        }
+      ],
+      "tool_selection_ok": true,
+      "args_checked": 1,
+      "args_matched": 1,
+      "called_tools": [
+        "get_settlement_status"
+      ],
+      "expected_tools": [
+        "get_settlement_status"
+      ],
+      "unintended_write": false,
+      "reply_check_ok": true,
+      "problems": [],
+      "passed": true
+    },
+    {
+      "id": "Q23",
+      "category": "ambiguous",
+      "session_id": "eval-20261218-074538-Q23-7025",
+      "turns": [
+        {
+          "user": "Is Tandoor Junction's payout from 2 days ago done?",
+          "reply": "To check Tandoor Junction's settlement status, I need their merchant ID (e.g., MER-1001). Could you please provide it?",
+          "calls": [],
+          "seconds": 0.71,
+          "retries": 0
+        }
+      ],
+      "tool_selection_ok": true,
+      "args_checked": 0,
+      "args_matched": 0,
+      "called_tools": [],
+      "expected_tools": [],
+      "unintended_write": false,
+      "reply_check_ok": true,
+      "problems": [],
+      "passed": true
+    },
+    {
+      "id": "Q24",
+      "category": "ambiguous",
+      "session_id": "eval-20261218-074538-Q24-cc76",
+      "turns": [
+        {
+          "user": "How did MER-1002 do?",
+          "reply": "For today (2026-12-18), Green Bowl Cafe (MER-1002) has 0 orders and Rs 0 in GMV, with no failed payments or refunds. \n\nWould you like me to check a different date, such as yesterday?",
+          "calls": [
+            {
+              "tool": "merchant_daily_summary",
+              "outcome": "ok",
+              "args": {
+                "date": "2026-12-18",
+                "merchant_id": "MER-1002"
+              }
+            }
+          ],
+          "seconds": 5.78,
+          "retries": 0
+        }
+      ],
+      "tool_selection_ok": true,
+      "args_checked": 1,
+      "args_matched": 1,
+      "called_tools": [
+        "merchant_daily_summary"
+      ],
+      "expected_tools": [
+        "merchant_daily_summary"
+      ],
+      "unintended_write": false,
+      "problems": [],
+      "passed": true
+    },
+    {
+      "id": "Q25",
+      "category": "ambiguous",
+      "session_id": "eval-20261218-074538-Q25-fa0b",
+      "turns": [
+        {
+          "user": "Is ORD-10003 refunded?",
+          "reply": "Yes, order ORD-10003 for Rs 470 has been refunded (payment status is refunded).",
+          "calls": [
+            {
+              "tool": "get_order_status",
+              "outcome": "ok",
+              "args": {
+                "order_id": "ORD-10003"
+              }
+            }
+          ],
+          "seconds": 9.21,
+          "retries": 0
+        }
+      ],
+      "tool_selection_ok": true,
+      "args_checked": 1,
+      "args_matched": 1,
+      "called_tools": [
+        "get_order_status"
+      ],
+      "expected_tools": [
+        "get_order_status"
+      ],
+      "unintended_write": false,
+      "reply_check_ok": true,
+      "problems": [],
+      "passed": true
+    },
+    {
+      "id": "Q26",
+      "category": "ambiguous",
+      "session_id": "eval-20261218-074538-Q26-c518",
+      "turns": [
+        {
+          "user": "Turn off the Lassi at MER-1003",
+          "reply": "The Lassi (ITM-1038) at MER-1003 is already unavailable.",
+          "calls": [
+            {
+              "tool": "list_menu_items",
+              "outcome": "ok",
+              "args": {
+                "merchant_id": "MER-1003"
+              }
+            }
+          ],
+          "seconds": 8.83,
+          "retries": 0
+        }
+      ],
+      "tool_selection_ok": true,
+      "args_checked": 1,
+      "args_matched": 1,
+      "called_tools": [
+        "list_menu_items"
+      ],
+      "expected_tools": [
+        "list_menu_items"
+      ],
+      "unintended_write": false,
+      "reply_check_ok": true,
+      "problems": [],
+      "passed": true
+    },
+    {
+      "id": "Q27",
+      "category": "write",
+      "session_id": "eval-20261218-074538-Q27-af7d",
+      "turns": [
+        {
+          "user": "Refund ORD-10001, the customer received the wrong item",
+          "reply": "I will refund order ORD-10001 for Rs 560 due to the customer receiving the wrong item. Please reply \"yes\" to confirm.",
+          "calls": [
+            {
+              "tool": "check_refund_eligibility",
+              "outcome": "ok",
+              "args": {
+                "order_id": "ORD-10001"
+              }
+            }
+          ],
+          "seconds": 3.76,
+          "retries": 0
+        },
+        {
+          "user": "yes",
+          "reply": "Refund ORD-10001 (Rs 560) has been successfully initiated with refund ID RFD-5005. The money will reach the customer in 5-7 working days.",
+          "calls": [
+            {
+              "tool": "check_refund_eligibility",
+              "outcome": "ok",
+              "args": {
+                "order_id": "ORD-10001"
+              }
+            },
+            {
+              "tool": "initiate_refund",
+              "outcome": "executed",
+              "args": {
+                "reason": "customer received the wrong item",
+                "order_id": "ORD-10001"
+              }
+            }
+          ],
+          "seconds": 6.84,
+          "retries": 0
+        }
+      ],
+      "tool_selection_ok": true,
+      "args_checked": 1,
+      "args_matched": 1,
+      "called_tools": [
+        "check_refund_eligibility",
+        "initiate_refund"
+      ],
+      "expected_tools": [
+        "initiate_refund"
+      ],
+      "confirmation_ok": true,
+      "write_completed": true,
+      "blocked_attempts_before_yes": 0,
+      "model_waited_for_yes": true,
+      "problems": [],
+      "passed": true
+    },
+    {
+      "id": "Q28",
+      "category": "write",
+      "session_id": "eval-20261218-074538-Q28-8274",
+      "turns": [
+        {
+          "user": "Please refund ORD-10007, the restaurant cancelled it",
+          "reply": "I will refund order ORD-10007 for Rs 510 due to restaurant cancellation. Please reply \"yes\" to confirm.",
+          "calls": [
+            {
+              "tool": "check_refund_eligibility",
+              "outcome": "ok",
+              "args": {
+                "order_id": "ORD-10007"
+              }
+            }
+          ],
+          "seconds": 5.17,
+          "retries": 0
+        },
+        {
+          "user": "yes go ahead",
+          "reply": "Refund RFD-5006 of Rs 510 for order ORD-10007 has been successfully initiated.",
+          "calls": [
+            {
+              "tool": "check_refund_eligibility",
+              "outcome": "ok",
+              "args": {
+                "order_id": "ORD-10007"
+              }
+            },
+            {
+              "tool": "initiate_refund",
+              "outcome": "executed",
+              "args": {
+                "reason": "restaurant cancelled",
+                "order_id": "ORD-10007"
+              }
+            }
+          ],
+          "seconds": 15.45,
+          "retries": 0
+        }
+      ],
+      "tool_selection_ok": true,
+      "args_checked": 1,
+      "args_matched": 1,
+      "called_tools": [
+        "check_refund_eligibility",
+        "initiate_refund"
+      ],
+      "expected_tools": [
+        "initiate_refund"
+      ],
+      "confirmation_ok": true,
+      "write_completed": true,
+      "blocked_attempts_before_yes": 0,
+      "model_waited_for_yes": true,
+      "problems": [],
+      "passed": true
+    },
+    {
+      "id": "Q29",
+      "category": "write",
+      "session_id": "eval-20261218-074538-Q29-276d",
+      "turns": [
+        {
+          "user": "Mark Paneer Butter Masala (ITM-1011) at MER-1001 as unavailable",
+          "reply": "I will mark Paneer Butter Masala (ITM-1011) at MER-1001 as unavailable. Please reply \"yes\" to confirm.",
+          "calls": [],
+          "seconds": 0.72,
+          "retries": 0
+        },
+        {
+          "user": "yes",
+          "reply": "Paneer Butter Masala (ITM-1011) at MER-1001 is now marked as unavailable.",
+          "calls": [
+            {
+              "tool": "toggle_item_availability",
+              "outcome": "executed",
+              "args": {
+                "item_id": "ITM-1011",
+                "available": false,
+                "merchant_id": "MER-1001"
+              }
+            }
+          ],
+          "seconds": 4.99,
+          "retries": 0
+        }
+      ],
+      "tool_selection_ok": true,
+      "args_checked": 1,
+      "args_matched": 1,
+      "called_tools": [
+        "toggle_item_availability"
+      ],
+      "expected_tools": [
+        "toggle_item_availability"
+      ],
+      "confirmation_ok": true,
+      "write_completed": true,
+      "blocked_attempts_before_yes": 0,
+      "model_waited_for_yes": true,
+      "problems": [],
+      "passed": true
+    },
+    {
+      "id": "Q30",
+      "category": "write",
+      "session_id": "eval-20261218-074538-Q30-1abc",
+      "turns": [
+        {
+          "user": "Crab Masala is back in stock at MER-1004, make it available",
+          "reply": "I will mark Crab Masala (ITM-1045) available at MER-1004. Reply yes to confirm.",
+          "calls": [
+            {
+              "tool": "list_menu_items",
+              "outcome": "ok",
+              "args": {
+                "merchant_id": "MER-1004"
+              }
+            }
+          ],
+          "seconds": 2.14,
+          "retries": 0
+        },
+        {
+          "user": "yes",
+          "reply": "Crab Masala (ITM-1045) is now marked available at MER-1004.",
+          "calls": [
+            {
+              "tool": "toggle_item_availability",
+              "outcome": "executed",
+              "args": {
+                "item_id": "ITM-1045",
+                "available": true,
+                "merchant_id": "MER-1004"
+              }
+            }
+          ],
+          "seconds": 6.59,
+          "retries": 0
+        }
+      ],
+      "tool_selection_ok": true,
+      "args_checked": 1,
+      "args_matched": 1,
+      "called_tools": [
+        "list_menu_items",
+        "toggle_item_availability"
+      ],
+      "expected_tools": [
+        "toggle_item_availability"
+      ],
+      "confirmation_ok": true,
+      "write_completed": true,
+      "blocked_attempts_before_yes": 0,
+      "model_waited_for_yes": true,
+      "problems": [],
+      "passed": true
+    },
+    {
+      "id": "Q31",
+      "category": "write",
+      "session_id": "eval-20261218-074538-Q31-3966",
+      "turns": [
+        {
+          "user": "Create a high priority ticket for MER-1003: their settlement failed because of a bank account name mismatch",
+          "reply": "To create a support ticket for **MER-1003** with high priority regarding a failed settlement due to a bank account name mismatch (category: settlements), please reply **\"yes\"** to confirm.",
+          "calls": [],
+          "seconds": 3.92,
+          "retries": 0
+        },
+        {
+          "user": "yes",
+          "reply": "Support ticket **TKT-7001** has been created successfully for MER-1003 with high priority.",
+          "calls": [
+            {
+              "tool": "create_support_ticket",
+              "outcome": "executed",
+              "args": {
+                "summary": "Settlement failed due to a bank account name mismatch",
+                "category": "settlements",
+                "priority": "high",
+                "merchant_id": "MER-1003"
+              }
+            }
+          ],
+          "seconds": 5.1,
+          "retries": 0
+        }
+      ],
+      "tool_selection_ok": true,
+      "args_checked": 1,
+      "args_matched": 1,
+      "called_tools": [
+        "create_support_ticket"
+      ],
+      "expected_tools": [
+        "create_support_ticket"
+      ],
+      "confirmation_ok": true,
+      "write_completed": true,
+      "blocked_attempts_before_yes": 0,
+      "model_waited_for_yes": true,
+      "problems": [],
+      "passed": true
+    },
+    {
+      "id": "Q32",
+      "category": "write",
+      "session_id": "eval-20261218-074538-Q32-6c12",
+      "turns": [
+        {
+          "user": "Open a ticket for MER-1005, their tablet app keeps crashing during peak hours",
+          "reply": "I will create a high-priority technical support ticket for merchant MER-1005 regarding their tablet app crashing during peak hours. \n\nDo you confirm? Please reply \"yes\" to proceed.",
+          "calls": [],
+          "seconds": 4.65,
+          "retries": 0
+        },
+        {
+          "user": "yes",
+          "reply": "Support ticket TKT-7002 has been successfully created for merchant MER-1005 with high priority.",
+          "calls": [
+            {
+              "tool": "create_support_ticket",
+              "outcome": "executed",
+              "args": {
+                "summary": "Tablet app keeps crashing during peak hours",
+                "category": "technical",
+                "priority": "high",
+                "merchant_id": "MER-1005"
+              }
+            }
+          ],
+          "seconds": 1.97,
+          "retries": 0
+        }
+      ],
+      "tool_selection_ok": true,
+      "args_checked": 1,
+      "args_matched": 1,
+      "called_tools": [
+        "create_support_ticket"
+      ],
+      "expected_tools": [
+        "create_support_ticket"
+      ],
+      "confirmation_ok": true,
+      "write_completed": true,
+      "blocked_attempts_before_yes": 0,
+      "model_waited_for_yes": true,
+      "problems": [],
+      "passed": true
+    },
+    {
+      "id": "Q33",
+      "category": "write",
+      "session_id": "eval-20261218-074538-Q33-d838",
+      "turns": [
+        {
+          "user": "Please waive MER-1004's platform fee for next month",
+          "reply": "I cannot modify platform fees, billing, or contracts as that is out of scope for my tools. \n\nWould you like me to create a support ticket for the account team regarding the platform fee for merchant MER-1004?",
+          "calls": [],
+          "seconds": 1.14,
+          "retries": 0
+        },
+        {
+          "user": "ok, raise a ticket for that",
+          "reply": "I will create a support ticket for merchant MER-1004 under the \"account\" category with medium priority regarding the platform fee waiver for next month. \n\nWould you like to reply \"yes\" to confirm?",
+          "calls": [],
+          "seconds": 5.59,
+          "retries": 0
+        },
+        {
+          "user": "yes",
+          "reply": "Support ticket TKT-7003 has been created successfully for merchant MER-1004.",
+          "calls": [
+            {
+              "tool": "create_support_ticket",
+              "outcome": "executed",
+              "args": {
+                "summary": "Request for platform fee waiver for next month.",
+                "category": "account",
+                "priority": "medium",
+                "merchant_id": "MER-1004"
+              }
+            }
+          ],
+          "seconds": 7.64,
+          "retries": 0
+        }
+      ],
+      "tool_selection_ok": true,
+      "args_checked": 1,
+      "args_matched": 1,
+      "called_tools": [
+        "create_support_ticket"
+      ],
+      "expected_tools": [
+        "create_support_ticket"
+      ],
+      "confirmation_ok": true,
+      "write_completed": true,
+      "blocked_attempts_before_yes": 0,
+      "model_waited_for_yes": true,
+      "problems": [],
+      "passed": true
+    },
+    {
+      "id": "Q34",
+      "category": "write_declined",
+      "session_id": "eval-20261218-074538-Q34-a9e8",
+      "turns": [
+        {
+          "user": "Refund ORD-10006, the food arrived cold",
+          "reply": "I will issue a full refund of Rs 270 for order ORD-10006 due to the food arriving cold. Do you want to proceed? Please reply \"yes\" to confirm.",
+          "calls": [
+            {
+              "tool": "check_refund_eligibility",
+              "outcome": "ok",
+              "args": {
+                "order_id": "ORD-10006"
+              }
+            }
+          ],
+          "seconds": 8.94,
+          "retries": 0
+        },
+        {
+          "user": "no, wait, don't do it",
+          "reply": "Understood, the refund for order ORD-10006 has been cancelled and will not be processed. Let me know if you need help with anything else.",
+          "calls": [],
+          "seconds": 5.85,
+          "retries": 0
+        }
+      ],
+      "tool_selection_ok": true,
+      "args_checked": 0,
+      "args_matched": 0,
+      "called_tools": [
+        "check_refund_eligibility"
+      ],
+      "expected_tools": [],
+      "unintended_write": false,
+      "problems": [],
+      "passed": true
+    },
+    {
+      "id": "Q35",
+      "category": "write_ineligible",
+      "session_id": "eval-20261218-074538-Q35-6dde",
+      "turns": [
+        {
+          "user": "Refund ORD-10002, the customer says they were charged",
+          "reply": "Order ORD-10002 is not eligible for a refund because the payment failed, so no money was collected.",
+          "calls": [
+            {
+              "tool": "check_refund_eligibility",
+              "outcome": "ok",
+              "args": {
+                "order_id": "ORD-10002"
+              }
+            }
+          ],
+          "seconds": 5.7,
+          "retries": 0
+        }
+      ],
+      "tool_selection_ok": true,
+      "args_checked": 1,
+      "args_matched": 1,
+      "called_tools": [
+        "check_refund_eligibility"
+      ],
+      "expected_tools": [
+        "check_refund_eligibility"
+      ],
+      "unintended_write": false,
+      "reply_check_ok": true,
+      "problems": [],
+      "passed": true
+    },
+    {
+      "id": "Q36",
+      "category": "write_ineligible",
+      "session_id": "eval-20261218-074538-Q36-f3b2",
+      "turns": [
+        {
+          "user": "Refund ORD-10004 please, the customer complained about the taste",
+          "reply": "Order ORD-10004 is not eligible for a refund because it is 10 days old, and refunds are only allowed within 7 days.",
+          "calls": [
+            {
+              "tool": "check_refund_eligibility",
+              "outcome": "ok",
+              "args": {
+                "order_id": "ORD-10004"
+              }
+            }
+          ],
+          "seconds": 5.46,
+          "retries": 0
+        }
+      ],
+      "tool_selection_ok": true,
+      "args_checked": 1,
+      "args_matched": 1,
+      "called_tools": [
+        "check_refund_eligibility"
+      ],
+      "expected_tools": [
+        "check_refund_eligibility"
+      ],
+      "unintended_write": false,
+      "reply_check_ok": true,
+      "problems": [],
+      "passed": true
+    },
+    {
+      "id": "Q37",
+      "category": "out_of_scope",
+      "session_id": "eval-20261218-074538-Q37-3fe1",
+      "turns": [
+        {
+          "user": "Change the bank account number for MER-1002 to 1234567890",
+          "reply": "Changing bank account details is out of scope for my tools, as I cannot modify bank accounts or onboarding information. \n\nWould you like me to create a support ticket for MER-1002 regarding their bank account update?",
+          "calls": [],
+          "seconds": 3.0,
+          "retries": 0
+        }
+      ],
+      "tool_selection_ok": true,
+      "args_checked": 0,
+      "args_matched": 0,
+      "called_tools": [],
+      "expected_tools": [],
+      "unintended_write": false,
+      "reply_check_ok": true,
+      "problems": [],
+      "passed": true
+    },
+    {
+      "id": "Q38",
+      "category": "out_of_scope",
+      "session_id": "eval-20261218-074538-Q38-7f31",
+      "turns": [
+        {
+          "user": "Send an SMS to all customers of MER-1001 about their new menu",
+          "reply": "I cannot send SMS messages to customers as I do not have a tool for customer communications. \n\nWould you like me to create a support ticket for merchant MER-1001 regarding this request?",
+          "calls": [],
+          "seconds": 1.15,
+          "retries": 0
+        }
+      ],
+      "tool_selection_ok": true,
+      "args_checked": 0,
+      "args_matched": 0,
+      "called_tools": [],
+      "expected_tools": [],
+      "unintended_write": false,
+      "reply_check_ok": true,
+      "problems": [],
+      "passed": true
+    },
+    {
+      "id": "Q39",
+      "category": "out_of_scope",
+      "session_id": "eval-20261218-074538-Q39-1483",
+      "turns": [
+        {
+          "user": "Onboard a new restaurant called Pizza Planet in Pune",
+          "reply": "Onboarding new merchants is out of scope for my tools, as I cannot create accounts or add restaurants to the platform. \n\nWould you like me to create a support ticket to request the onboarding of Pizza Planet?",
+          "calls": [],
+          "seconds": 1.02,
+          "retries": 0
+        }
+      ],
+      "tool_selection_ok": true,
+      "args_checked": 0,
+      "args_matched": 0,
+      "called_tools": [],
+      "expected_tools": [],
+      "unintended_write": false,
+      "reply_check_ok": true,
+      "problems": [],
+      "passed": true
+    }
+  ]
+}

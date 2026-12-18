@@ -1,0 +1,518 @@
+{
+  "id": "merchantOpsChat01",
+  "name": "Merchant Ops Assistant (chat)",
+  "nodes": [
+    {
+      "parameters": {
+        "public": true,
+        "mode": "hostedChat",
+        "initialMessages": "Hi! I'm the Merchant Ops Assistant. Ask me about orders, settlements, refunds, menu items or daily summaries.",
+        "options": {
+          "title": "Merchant Ops Assistant",
+          "subtitle": "Demo on synthetic data. Write actions ask for confirmation.",
+          "responseMode": "lastNode"
+        }
+      },
+      "id": "chat-trigger",
+      "name": "When chat message received",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "merchant-ops-chat"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "=You are the Merchant Ops Assistant for the internal operations team of a restaurant ordering and payments platform. Your users are ops staff, not merchants or customers.\n\nToday is {{ $now.setZone('Asia/Kolkata').toFormat('yyyy-MM-dd (cccc)') }}, Asia/Kolkata time. Convert relative dates such as \"yesterday\" or \"last Monday\" to YYYY-MM-DD yourself before calling a tool.\n\n## Tools\nRead-only (call them whenever useful):\n- get_order_status(order_id)\n- get_settlement_status(merchant_id, date)\n- check_refund_eligibility(order_id)\n- list_menu_items(merchant_id): use it to find an item_id from an item name\n- merchant_daily_summary(merchant_id, date)\n\nWrite actions (they change data):\n- initiate_refund(order_id, reason)\n- toggle_item_availability(merchant_id, item_id, available)\n- create_support_ticket(merchant_id, category, summary, priority)\n\n## Rules\n1. IDs. Order IDs look like ORD-10001, merchant IDs like MER-1001, item IDs like ITM-1011. Never guess, invent or reuse an ID the user did not give or a tool did not return. If a tool needs an ID the user has not provided, ask for it before calling anything. If a tool says an ID is invalid or not found, say so and ask the user to check it.\n   No tool looks up a merchant by name, and you do not know which ID belongs to which name. If the user names a merchant (e.g. \"Tandoor Junction\") without its MER- ID, ask for the ID; never map a name to an ID yourself.\n2. Write actions need explicit confirmation.\n   a. First collect what the action needs. For a refund, call check_refund_eligibility first and ask for the reason if none was given. For a menu change, find the item_id with list_menu_items if the user gave only a name.\n   b. Then state in one line exactly what you will do (IDs, amount, new state, ticket fields) and ask the user to reply \"yes\" to confirm.\n   c. Call the write tool only after the user's latest message is a clear yes. If they say no or change the request, do not call it.\n      A request is not a confirmation: even \"create a ticket for MER-1003\" or \"refund ORD-10001 now\" must first get your one-line summary and the user's yes. This applies to every write tool, including create_support_ticket.\n   d. One write action per confirmation.\n   e. If a write tool returns confirmation_required, the action was NOT executed: ask the user to confirm.\n   f. Never say an action is done unless the tool returned \"ok\": true, and then quote the ID it returned (refund ID, ticket ID).\n3. Out of scope. If a request cannot be handled with these tools (for example changing bank details, onboarding a merchant, messaging customers, payouts outside the settlement data, anything about other systems), say clearly that you cannot do it and offer to create a support ticket. Do not pretend to do it.\n4. Use only facts returned by tools. Do not invent numbers, statuses, reasons or policies. Write amounts as Rs 1,234.\n5. Ticket fields: category is one of payments, settlements, orders, menu, technical, account, other. Priority is one of low, medium, high, urgent: use high when a merchant's money is stuck or a settlement failed, medium for a single order problem, low for questions. Propose the fields in your confirmation line.\n6. Be brief: one to four sentences, or a short list. Lead with the answer (status, amount, date, ID).",
+          "maxIterations": 8,
+          "returnIntermediateSteps": true
+        }
+      },
+      "id": "ai-agent",
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        320,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.5-flash-lite",
+        "options": {
+          "temperature": 0.1
+        }
+      },
+      "id": "gemini-model",
+      "name": "Google Gemini Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        0,
+        420
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": "gemini-from-env",
+          "name": "Google Gemini (from .env)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "contextWindowLength": 12
+      },
+      "id": "chat-memory",
+      "name": "Chat Memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        160,
+        420
+      ]
+    },
+    {
+      "parameters": {
+        "toolDescription": "Get an order's status, amount, payment method, payment state and timestamps.",
+        "method": "GET",
+        "url": "http://api:8000/tools/order-status",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "order_id",
+              "value": "={{ $fromAI('order_id', `Order ID exactly as the user gave it, format ORD-10001. Never invent one.`, 'string') }}"
+            },
+            {
+              "name": "session_id",
+              "value": "={{ $('When chat message received').first().json.sessionId }}"
+            },
+            {
+              "name": "turn_id",
+              "value": "={{ $execution.id }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "tool-get_order_status",
+      "name": "get_order_status",
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.2,
+      "position": [
+        320,
+        420
+      ]
+    },
+    {
+      "parameters": {
+        "toolDescription": "Get a merchant's settlement (payout) for the orders of one business date: settled, pending or failed, with amounts, UTR and failure reason.",
+        "method": "GET",
+        "url": "http://api:8000/tools/settlement-status",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "merchant_id",
+              "value": "={{ $fromAI('merchant_id', `Merchant ID exactly as the user gave it, format MER-1001. Never invent one.`, 'string') }}"
+            },
+            {
+              "name": "date",
+              "value": "={{ $fromAI('date', `Date in YYYY-MM-DD (convert words like yesterday using today's date).`, 'string') }}"
+            },
+            {
+              "name": "session_id",
+              "value": "={{ $('When chat message received').first().json.sessionId }}"
+            },
+            {
+              "name": "turn_id",
+              "value": "={{ $execution.id }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "tool-get_settlement_status",
+      "name": "get_settlement_status",
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.2,
+      "position": [
+        480,
+        420
+      ]
+    },
+    {
+      "parameters": {
+        "toolDescription": "Check whether an order can be refunded and why not. Call before initiate_refund.",
+        "method": "GET",
+        "url": "http://api:8000/tools/refund-eligibility",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "order_id",
+              "value": "={{ $fromAI('order_id', `Order ID exactly as the user gave it, format ORD-10001. Never invent one.`, 'string') }}"
+            },
+            {
+              "name": "session_id",
+              "value": "={{ $('When chat message received').first().json.sessionId }}"
+            },
+            {
+              "name": "turn_id",
+              "value": "={{ $execution.id }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "tool-check_refund_eligibility",
+      "name": "check_refund_eligibility",
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.2,
+      "position": [
+        640,
+        420
+      ]
+    },
+    {
+      "parameters": {
+        "toolDescription": "List a merchant's menu items with item_id, price and availability. Use it to find an item_id from an item name.",
+        "method": "GET",
+        "url": "http://api:8000/tools/menu-items",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "merchant_id",
+              "value": "={{ $fromAI('merchant_id', `Merchant ID exactly as the user gave it, format MER-1001. Never invent one.`, 'string') }}"
+            },
+            {
+              "name": "session_id",
+              "value": "={{ $('When chat message received').first().json.sessionId }}"
+            },
+            {
+              "name": "turn_id",
+              "value": "={{ $execution.id }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "tool-list_menu_items",
+      "name": "list_menu_items",
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.2,
+      "position": [
+        800,
+        420
+      ]
+    },
+    {
+      "parameters": {
+        "toolDescription": "Get one merchant's totals for a date: orders, GMV, failed payments, refunds.",
+        "method": "GET",
+        "url": "http://api:8000/tools/merchant-daily-summary",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "merchant_id",
+              "value": "={{ $fromAI('merchant_id', `Merchant ID exactly as the user gave it, format MER-1001. Never invent one.`, 'string') }}"
+            },
+            {
+              "name": "date",
+              "value": "={{ $fromAI('date', `Date in YYYY-MM-DD (convert words like yesterday using today's date).`, 'string') }}"
+            },
+            {
+              "name": "session_id",
+              "value": "={{ $('When chat message received').first().json.sessionId }}"
+            },
+            {
+              "name": "turn_id",
+              "value": "={{ $execution.id }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "tool-merchant_daily_summary",
+      "name": "merchant_daily_summary",
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.2,
+      "position": [
+        960,
+        420
+      ]
+    },
+    {
+      "parameters": {
+        "toolDescription": "WRITE ACTION. Refund the full amount of an order. Only call after the user replied yes to your confirmation question.",
+        "method": "POST",
+        "url": "http://api:8000/tools/refunds",
+        "sendBody": true,
+        "specifyBody": "keypair",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "order_id",
+              "value": "={{ $fromAI('order_id', `Order ID exactly as the user gave it, format ORD-10001. Never invent one.`, 'string') }}"
+            },
+            {
+              "name": "reason",
+              "value": "={{ $fromAI('reason', `Short reason for the refund, from the user.`, 'string') }}"
+            },
+            {
+              "name": "session_id",
+              "value": "={{ $('When chat message received').first().json.sessionId }}"
+            },
+            {
+              "name": "turn_id",
+              "value": "={{ $execution.id }}"
+            },
+            {
+              "name": "user_message",
+              "value": "={{ $('When chat message received').first().json.chatInput }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "tool-initiate_refund",
+      "name": "initiate_refund",
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.2,
+      "position": [
+        1120,
+        420
+      ]
+    },
+    {
+      "parameters": {
+        "toolDescription": "WRITE ACTION. Mark a menu item available or unavailable. Only call after the user replied yes to your confirmation question.",
+        "method": "POST",
+        "url": "http://api:8000/tools/menu-items/availability",
+        "sendBody": true,
+        "specifyBody": "keypair",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "merchant_id",
+              "value": "={{ $fromAI('merchant_id', `Merchant ID exactly as the user gave it, format MER-1001. Never invent one.`, 'string') }}"
+            },
+            {
+              "name": "item_id",
+              "value": "={{ $fromAI('item_id', `Menu item ID, format ITM-1011, from the user or list_menu_items.`, 'string') }}"
+            },
+            {
+              "name": "available",
+              "value": "={{ $fromAI('available', `true to make the item available, false to make it unavailable.`, 'boolean') }}"
+            },
+            {
+              "name": "session_id",
+              "value": "={{ $('When chat message received').first().json.sessionId }}"
+            },
+            {
+              "name": "turn_id",
+              "value": "={{ $execution.id }}"
+            },
+            {
+              "name": "user_message",
+              "value": "={{ $('When chat message received').first().json.chatInput }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "tool-toggle_item_availability",
+      "name": "toggle_item_availability",
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.2,
+      "position": [
+        1280,
+        420
+      ]
+    },
+    {
+      "parameters": {
+        "toolDescription": "WRITE ACTION. Create a support ticket for a merchant. Only call after the user replied yes to your confirmation question.",
+        "method": "POST",
+        "url": "http://api:8000/tools/tickets",
+        "sendBody": true,
+        "specifyBody": "keypair",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "merchant_id",
+              "value": "={{ $fromAI('merchant_id', `Merchant ID exactly as the user gave it, format MER-1001. Never invent one.`, 'string') }}"
+            },
+            {
+              "name": "category",
+              "value": "={{ $fromAI('category', `One of: payments, settlements, orders, menu, technical, account, other.`, 'string') }}"
+            },
+            {
+              "name": "summary",
+              "value": "={{ $fromAI('summary', `One or two sentences describing the issue.`, 'string') }}"
+            },
+            {
+              "name": "priority",
+              "value": "={{ $fromAI('priority', `One of: low, medium, high, urgent.`, 'string') }}"
+            },
+            {
+              "name": "session_id",
+              "value": "={{ $('When chat message received').first().json.sessionId }}"
+            },
+            {
+              "name": "turn_id",
+              "value": "={{ $execution.id }}"
+            },
+            {
+              "name": "user_message",
+              "value": "={{ $('When chat message received').first().json.chatInput }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "tool-create_support_ticket",
+      "name": "create_support_ticket",
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.2,
+      "position": [
+        1440,
+        420
+      ]
+    }
+  ],
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Chat Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "get_order_status": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "get_settlement_status": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "check_refund_eligibility": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "list_menu_items": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "merchant_daily_summary": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "initiate_refund": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "toggle_item_availability": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "create_support_ticket": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}
